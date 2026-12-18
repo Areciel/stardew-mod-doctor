@@ -54,10 +54,10 @@
 
 ## 固定回归样本
 
-[SMAPI-log-sample.txt](SMAPI-log-sample.txt) 是一份 4144 行日志的 **41 行节选**。将原文完整粘贴到页面，预期得到以下结果。
+[SMAPI-log-sample.txt](SMAPI-log-sample.txt) 是一份 4144 行日志的 **25 行脱敏节选**。已移除本地路径、系统信息、启动日期、无关的 Mod 清单和资源记录。将原文完整粘贴到页面，预期得到以下结果。
 
-- 版本为 `SMAPI 4.5.2 / 游戏 1.6.15`。共解析 37 行，另有 4 个空行。ERROR 1、WARN 5、INFO 10、TRACE 18、DEBUG 3、ALERT 0。
-- 九条规则均未命中。报告共两张卡片。第 39 行的 `Galaxy auth failure` 来自 game，原因未识别。第 12–17 行的 5 条 WARN 和 1 个空行合并为 SpaceCore 存档兼容性提示。
+- 版本为 `SMAPI 4.5.2 / 游戏 1.6.15`。共解析 22 行，另有 3 个空行。ERROR 1、WARN 5、INFO 1、TRACE 12、DEBUG 3、ALERT 0。
+- 九条规则均未命中。报告共两张卡片。第 25 行的 `Galaxy auth failure` 来自 game，原因未识别。第 8–13 行的 5 条 WARN 和 1 个空行合并为 SpaceCore 存档兼容性提示。
 - Harmony 补丁跟踪和 `Number of missing mods: 0` 均不生成卡片。该节选不能验证九条规则的正向命中。
 
 ## 可选的 GitHub Pages 部署

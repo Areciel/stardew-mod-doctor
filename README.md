@@ -54,10 +54,10 @@ Every rule has `verification` set to `verified`. Both the level and message cond
 
 ## Fixed regression sample
 
-[SMAPI-log-sample.txt](SMAPI-log-sample.txt) is a **41-line excerpt** from a 4,144-line log. Paste the entire excerpt unchanged to check these expected results.
+[SMAPI-log-sample.txt](SMAPI-log-sample.txt) is a **25-line redacted excerpt** from a 4,144-line log. Local paths, system details, the launch date and unrelated mod listings and asset records have been removed. Paste the entire excerpt unchanged to check these expected results.
 
-- Version display of `SMAPI 4.5.2 / 游戏 1.6.15`. There are 37 parsed lines and 4 blank lines. Counts are ERROR 1, WARN 5, INFO 10, TRACE 18, DEBUG 3 and ALERT 0.
-- None of the nine rules match. Two cards are shown. The `Galaxy auth failure` on line 39 comes from game and its cause is unknown. The five WARN entries and one blank line on lines 12–17 form one SpaceCore save compatibility notice.
+- Version display of `SMAPI 4.5.2 / 游戏 1.6.15`. There are 22 parsed lines and 3 blank lines. Counts are ERROR 1, WARN 5, INFO 1, TRACE 12, DEBUG 3 and ALERT 0.
+- None of the nine rules match. Two cards are shown. The `Galaxy auth failure` on line 25 comes from game and its cause is unknown. The five WARN entries and one blank line on lines 8–13 form one SpaceCore save compatibility notice.
 - Harmony patch traces and `Number of missing mods: 0` produce no cards. This excerpt cannot verify positive hits for the nine rules.
 
 ## Optional GitHub Pages deployment

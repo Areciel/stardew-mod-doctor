@@ -1,0 +1,25 @@
+[15:32:57 INFO  SMAPI] SMAPI 4.5.2 with Stardew Valley 1.6.15
+[15:33:02 DEBUG SMAPI] Waiting for game to launch...
+[15:33:03 TRACE game] Instance_Initialize() finished, elapsed = '00:00:00.7711079'
+[15:33:03 TRACE SMAPI] Scanning for malicious files...
+[15:33:04 DEBUG SMAPI] Loading mod metadata...
+[15:33:04 DEBUG SMAPI] Loading mods...
+
+[15:33:06 WARN  SMAPI]    Changed save serializer
+[15:33:06 WARN  SMAPI]    --------------------------------------------------
+[15:33:06 WARN  SMAPI]       These mods change the save serializer. They may corrupt your save files, or make them unusable if
+[15:33:06 WARN  SMAPI]       you uninstall these mods.
+
+[15:33:06 WARN  SMAPI]       - SpaceCore
+
+[15:33:06 TRACE Farm Type Manager (FTM)] Applying Harmony patch "HarmonyPatch_DisableFurniturePickup": postfixing 3 implementations of SDV method "Furniture.canBeRemoved(Farmer)".
+[15:33:06 TRACE Farm Type Manager (FTM)] Applying Harmony patch "HarmonyPatch_InstantKillImmunity": prefixing SDV method "HungryFrogCompanion.tongueReachedMonster".
+[15:33:06 TRACE Farm Type Manager (FTM)] Applying Harmony patch "HarmonyPatch_OptimizeMonsterCode": prefixing SDV method "GameLocation.isCollidingPosition".
+[15:33:06 TRACE Farm Type Manager (FTM)] Applying Harmony patch "HarmonyPatch_OptimizeMonsterCode": prefixing SDV method "Monster.findPlayer".
+[15:33:06 TRACE Farm Type Manager (FTM)] Applying Harmony patch "HarmonyPatch_OptimizeMonsterCode": postfixing SDV method "Monster.findPlayer".
+[15:33:06 TRACE Farm Type Manager (FTM)] Applying Harmony patch "HarmonyPatch_StunImmunity": prefixing SDV method "DebuffingProjectile.behaviorOnCollisionWithMonster".
+[15:33:06 TRACE Farm Type Manager (FTM)] Applying Harmony patch "HarmonyPatch_ToggleExtraLoot": postfixing 12 implementations of SDV method "Monster.getExtraDropitems()".
+[15:33:08 TRACE Ridgeside Village (SMAPI component)] Number of missing mods: 0
+[15:33:09 TRACE Stardew Valley Expanded] Number of missing mods: 0
+[15:33:39 TRACE SMAPI]    task complete.
+[15:34:15 ERROR game] Galaxy auth failure: FAILURE_REASON_UNDEFINED
