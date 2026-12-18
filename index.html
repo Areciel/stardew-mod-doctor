@@ -513,9 +513,14 @@ function run() {
   const cards = diagnose(log);
   overview(log, "诊断完成");
   byId("total").textContent = "共 " + cards.length + " 项";
-  if (!cards.some(card => card.id)) {
-    results.append(element("p", "notice", "暂未识别出已知问题，请检查原始日志或向社区寻求帮助。"));
-  }
+  const hasError = cards.some(card => card.severity === "error");
+  const hasWarning = cards.some(card => card.severity === "warn");
+  let summary = "";
+  if (!cards.length) summary = "暂未发现已知问题";
+  else if (hasError && hasWarning) summary = "发现错误和警告，请查看下方诊断报告";
+  else if (hasError) summary = "发现可能影响游戏运行的问题，请查看下方诊断报告";
+  else if (hasWarning) summary = "发现需要留意的警告，请查看下方诊断报告";
+  if (summary) results.append(element("p", "notice", summary));
   for (const card of cards) results.append(renderCard(card));
   if (results.getBoundingClientRect().top > innerHeight - 95) {
     document.querySelector(".report").scrollIntoView({block:"start"});
