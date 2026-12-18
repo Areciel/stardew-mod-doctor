@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>Stardew Mod Doctor</title>
+  <style>
+    :root{--ink:#39382b;--muted:#706e5e;--green:#305d42;--paper:#fffdf5;--edge:#d8c9a7}
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;
+      background-color:#f8f3e3;background-image:radial-gradient(#d4be8c48 .8px,transparent .9px);background-size:7px 7px}
+    .wrap{width:min(1080px,91%);margin:auto}
+    header{position:relative;isolation:isolate;background:#cfecfa;border-bottom:3px solid #6f9044}
+    #land{position:absolute;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+    header .wrap{height:224px;padding-top:38px;color:#233f34}
+    h1,h2,h3,h4,p{margin:0}
+    h1,h2,.privacy,.buttons,button,.heading,.status,.empty,.meta,.meter{display:flex;align-items:center}
+    h1{gap:14px;font: bold clamp(37px,4.1vw,56px)/1.18 Georgia,"Times New Roman",serif;letter-spacing:-1.8px;text-shadow:0 2px #fffde3}
+    .sprite{image-rendering:pixelated;flex:none}
+    .subtitle{font-size:18px;font-weight:600;letter-spacing:.8px;margin:8px 0 10px}
+    .privacy{gap:7px;font-size:14px;color:#315641;width:fit-content}
+    .icon{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+    main{padding:30px 0 54px}
+    .work{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(345px,1fr);gap:24px}
+    .panel,article{padding:22px 25px 25px;border:2px solid var(--edge);border-radius:16px;background:var(--paper);box-shadow:0 4px 0 #e5d8b8,0 7px 15px #6d4c1210}
+    .panel{display:flex;flex-direction:column;min-width:0}
+    .heading,.meter{justify-content:space-between;gap:8px}
+    h2{gap:10px;font-size:21px;line-height:32px;letter-spacing:.3px}
+    .small,.meta,.empty,.meter{color:var(--muted);font-size:14px}
+    textarea{display:block;background:#fffef9;resize:vertical;flex:auto;width:100%;height:214px;min-height:166px;
+      margin:17px 0;border:1.5px solid #cfc5aa;box-shadow:inset 0 2px 4px #6243080b;border-radius:9px;
+      padding:15px 16px;font:14px/1.7 Consolas,"Microsoft YaHei",monospace;color:#3e4438}
+    textarea::placeholder{color:#888372}
+    textarea:focus,button:focus-visible{outline:3px solid #96bc80;outline-offset:2px}
+    .buttons{gap:13px}
+    button{gap:9px;justify-content:center;font:inherit;font-weight:600;font-size:16px;height:47px;cursor:pointer;padding:0 25px;
+      border-radius:9px;color:#5b503c;border:1.5px solid #cdbd98;box-shadow:0 3px #cabb98;background:#fbf5e4}
+    #start{flex:1;color:white;background:#41804f;border-color:#285a36;box-shadow:0 3px #285a36,inset 0 2px #ffffff30}
+    button:hover{filter:brightness(.96)}
+    button:active{transform:translateY(2px);box-shadow:none!important}
+    .status{font-size:13px;gap:6px;padding:3px 10px;background:#f1eee0;border-radius:20px;color:#706954}
+    .status:before,.stat:before{content:"";background:currentColor;border-radius:50%;width:7px;height:7px}
+    .done{background:#e5f2db;color:var(--green)}
+    .version{padding:14px 0;margin:15px 0 13px;border-block:1px solid #e6dfca;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}
+    .version strong{font-size:15px;color:#39563c}
+    #stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;flex:1}
+    .stat{display:flex;align-items:center;gap:9px;background:#f8f5e9;padding:8px 13px;border-radius:8px;font:bold 14px Consolas,monospace;color:#585644}
+    .stat:before{background:var(--dot);width:9px;height:9px}
+    .stat b{margin-left:auto;font:600 19px/1.5 Georgia,serif;color:var(--ink)}
+    .meter{margin-top:17px}
+    .report{margin-top:31px}
+    .report>.heading{margin:0 2px 15px}
+    .empty{justify-content:center;gap:20px;padding:30px;border:2px dashed #d6c8a5;border-radius:14px;background:#fffdf4ac;min-height:143px}
+    .empty b{display:block;font-size:17px;margin-bottom:3px;color:#5a5641}
+    .notice{color:#8c4a21;background:#fff5da;border-radius:9px;padding:11px 16px;margin-bottom:15px}
+    article{margin-bottom:20px;border-left:5px solid var(--accent);overflow-wrap:anywhere}
+    .error{--accent:#b94c39;--tint:#fae9e1}
+    .warn{--accent:#99610c;--tint:#fff0c6}
+    .info{--accent:#336797;--tint:#e3f0fc}
+    h3{font-size:20px;line-height:1.5}
+    .badge{color:var(--accent);background:var(--tint);display:inline-block;vertical-align:2px;border-radius:6px;padding:2px 10px;margin-right:10px;font-size:14px}
+    .meta{margin:5px 0 14px}
+    h4{font-size:15px;margin:12px 0 3px;color:var(--green)}
+    ol{padding-left:1.6em;margin:0}
+    .evidence{background:#f5f2e8;border-radius:9px;padding:10px 0;margin-top:8px;max-height:320px;overflow:auto}
+    .line{display:flex;font:13px/1.65 Consolas,monospace;padding:3px 12px;white-space:pre-wrap}
+    .num{min-width:4.5em;flex:none;color:#72694e;border-right:1px solid #d9d1b9;margin-right:12px;padding-right:10px;text-align:right}
+    .line code{font:inherit;min-width:0}
+    @media(max-width:850px){
+      .work{grid-template-columns:1fr;gap:21px}
+      #stats{grid-template-columns:repeat(3,1fr)}
+      header .wrap{height:210px;padding-top:26px}
+      .panel,article{padding:18px 20px 22px}
+      main{padding-top:22px}
+    }
+    @media(min-width:601px) and (max-width:850px){
+      header .wrap{height:235px}
+      h1{font-size:clamp(30px,4.7vw,37px)}
+      .subtitle{font-size:16px}
+      .privacy{font-size:13px}
+    }
+    @media(max-width:600px){
+      h1{font-size:clamp(23px,6.9vw,36px);letter-spacing:-.9px;gap:8px}
+      h1 canvas{width:10vw;height:auto}
+      header .wrap{height:240px;padding-top:19px}
+      .subtitle{font-size:15px;margin:5px 0;letter-spacing:0}
+      .privacy,.small,.meter{font-size:13px}
+      .panel,article{padding:15px 16px 19px}
+      h2,h3{font-size:18px}
+      #stats{grid-template-columns:1fr 1fr}
+      .stat{padding:7px 10px}
+      .empty{gap:13px;padding:18px}
+      button{padding:0 16px}
+      .line{display:block}
+      .num{display:block;text-align:left;border:0}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <canvas id="land" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1><canvas class="sprite" data-art="heart" aria-hidden="true"></canvas>Stardew Mod Doctor</h1>
+    <p class="subtitle">星露谷物语 SMAPI 中文故障诊断助手。</p>
+    <p class="privacy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 6v5c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V6Z"/><path d="m8.5 12 2.5 2.5 5-5"/></svg>所有诊断在浏览器本地完成，日志不会上传。</p>
+  </div>
+</header>
+<main class="wrap">
+  <div class="work">
+    <section class="panel">
+      <div class="heading">
+        <h2><canvas class="sprite" data-art="page" aria-hidden="true"></canvas><label for="log">SMAPI 日志</label></h2>
+        <span class="small" id="length">0 行</span>
+      </div>
+      <textarea id="log" placeholder="在这里粘贴 SMAPI 日志…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="buttons">
+        <button type="button" id="start"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5.5 5.5M6 10h2l1.5-3 1.5 6 1.5-3h1.8"/></svg>开始诊断</button>
+        <button type="button" id="clear"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>清空</button>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="heading"><h2><canvas class="sprite" data-art="chart" aria-hidden="true"></canvas>诊断概览</h2><span id="status" class="status">等待诊断</span></div>
+      <div class="version"><span class="small">版本信息</span><strong id="version">—</strong></div>
+      <div id="stats"></div>
+      <div class="meter"><span>已解析行数</span><strong id="parsed">—</strong></div>
+    </section>
+  </div>
+  <section class="report" aria-live="polite" aria-atomic="false">
+    <div class="heading"><h2><canvas class="sprite" data-art="clip" aria-hidden="true"></canvas>诊断报告</h2><span class="small" id="total"></span></div>
+    <div id="results"></div>
+  </section>
+</main>
+<template id="empty">
+  <div class="empty">
+    <canvas class="sprite" data-art="chick" aria-hidden="true"></canvas>
+    <div><b>还没有诊断结果</b><p>粘贴日志并点击「开始诊断」，报告会显示在这里。</p></div>
+  </div>
+</template>
+<script>
+"use strict";
+const levels = ["ERROR", "WARN", "INFO", "TRACE", "DEBUG", "ALERT"];
+const lineFormat = /^\[(\d{2}:\d{2}:\d{2})\s+(TRACE|DEBUG|INFO|WARN|ERROR|ALERT)\s+(.+?)\]\s*(.*)$/i;
+const versionFormat = /\bSMAPI\s+(\d+(?:\.\d+)+(?:[-+][\w.-]+)?)\s+with\s+Stardew Valley\s+(\d+(?:\.\d+)+(?:[-+][\w.-]+)?)(?=\s|$)/i;
+
+function parseLog(input) {
+  const counts = Object.fromEntries(levels.map(level => [level, 0]));
+  const rawLines = input.split(/\r\n?|\n/);
+  // A final newline terminates the last line, without creating an extra one.
+  if (rawLines.at(-1) === "") rawLines.pop();
+  let parsed = 0;
+  const lines = rawLines.map((raw, index) => {
+    const row = {raw, lineNumber: index + 1};
+    const match = raw.replace(/^\uFEFF/, "").match(lineFormat);
+    if (!match || !match[3].trim()) return row;
+    const [, timestamp, label, source, message] = match;
+    const level = label.toUpperCase();
+    counts[level]++;
+    parsed++;
+    return {...row, timestamp, level, source: source.trim(), message};
+  });
+  const first = lines[0]?.message ?? lines[0]?.raw ?? "";
+  const versions = first.match(versionFormat);
+  const version = versions ? "SMAPI " + versions[1] + " / 游戏 " + versions[2] : "未识别";
+  return {lines, counts, parsed, version};
+}
+
+const rules = [
+  {
+    "id":"R01", "name":"缺 manifest", "category":"安装", "severity":"error", "verification":"verified",
+    "levels":["ERROR","WARN"], "patterns":["doesn't have a manifest.json"],
+    "title":"缺少 manifest.json",
+    "reason":"SMAPI 在对应目录中找不到描述 Mod 身份和版本的清单文件。",
+    "steps":["按原文定位目录，确认它是否应当作为 Mod 加载。","如果是 Mod，请对照安装说明检查解压层级，确认安装包中包含 manifest.json。"],
+    "source":"SMAPI 日志原文"
+  },
+  {
+    "id":"R02", "name":"缺依赖", "category":"依赖", "severity":"error", "verification":"verified",
+    "levels":["ERROR","WARN"], "patterns":["requires mods which aren't installed"],
+    "title":"缺少必需的前置 Mod",
+    "reason":"日志指出，当前 Mod 依赖的其他 Mod 尚未被识别为已安装。",
+    "steps":["在原文中找出缺少的前置 Mod 名称。","对照作者的依赖说明检查安装目录和版本，补齐所需依赖后重新启动游戏。"],
+    "source":"SMAPI 日志原文"
+  },
+  {
+    "id":"R03", "name":"SMAPI 版本旧", "category":"兼容性", "severity":"error", "verification":"verified",
+    "levels":["ERROR","WARN"], "patterns":["older version of SMAPI"],
+    "title":"SMAPI 版本可能过旧",
+    "reason":"日志提到了较旧的 SMAPI 版本。需要核对当前环境与 Mod 的版本要求。",
+    "steps":["查看概览中的版本并核对原文提到的兼容性要求。","按作者说明选择与游戏和 Mod 兼容的 SMAPI 版本。"],
+    "source":"SMAPI 日志原文"
+  },
+  {
+    "id":"R04", "name":"重复 Mod ID", "category":"安装", "severity":"error", "verification":"verified",
+    "levels":["ERROR","WARN"], "patterns":["already loaded from"],
+    "title":"同一 Mod ID 已被加载",
+    "reason":"相同标识的 Mod 已从另一处加载，可能存在重复安装。",
+    "steps":["按原文检查涉及的路径，核对 manifest.json 中的 UniqueID。","确认重复后，先备份配置，再将多余的副本移出 Mods 目录。"],
+    "source":"SMAPI 日志原文"
+  },
+  {
+    "id":"R05", "name":"DLL 缺失", "category":"加载", "severity":"error", "verification":"verified",
+    "levels":["ERROR","WARN"], "patterns":["couldn't be loaded",".dll"],
+    "title":"DLL 缺失或无法加载",
+    "reason":"日志提到 DLL 无法加载。仅凭这行无法确定文件是否缺失。",
+    "steps":["核对原文中的 DLL 文件名和安装目录。","对照完整安装包检查文件和依赖是否齐全，再核对版本兼容性。"],
+    "source":"SMAPI 日志原文"
+  },
+  {
+    "id":"R06", "name":"Mod 加载失败", "category":"加载", "severity":"error", "verification":"verified",
+    "levels":["ERROR"], "patterns":["failed to load"],
+    "title":"Mod 加载失败",
+    "reason":"日志记录了加载失败。具体失败对象和原因需要结合来源与上下文确认。",
+    "steps":["查看原文指出的加载对象和相邻报错。","如果原文明确指向某个 Mod，按其说明核对安装步骤、依赖和版本。"],
+    "source":"SMAPI 日志原文"
+  },
+  {
+    "id":"R07", "name":"游戏文件被改", "category":"游戏文件", "severity":"error", "verification":"verified",
+    "levels":["ERROR","WARN"], "patterns":["missing or modified content files"],
+    "title":"游戏内容文件缺失或被修改",
+    "reason":"日志报告部分游戏内容文件缺失，或与原始文件不一致。",
+    "steps":["核对原文列出的文件并备份需要保留的改动。","通过游戏平台的文件验证功能检查游戏安装。"],
+    "source":"SMAPI 日志原文"
+  },
+  {
+    "id":"R08", "name":"SMAPI 有新版", "category":"更新", "severity":"info", "verification":"verified",
+    "levels":["INFO"], "patterns":["newer version of SMAPI"],
+    "title":"日志提示有新版 SMAPI",
+    "reason":"本次运行记录了 SMAPI 新版本提示。页面没有联网核对版本。",
+    "steps":["对照原文检查版本信息。","如需更新，请先确认新版本与当前游戏及 Mod 兼容。"],
+    "source":"SMAPI 日志原文"
+  },
+  {
+    "id":"R09", "name":"Mod 有更新", "category":"更新", "severity":"info", "verification":"verified",
+    "levels":["INFO"], "patterns":["update available"],
+    "title":"日志提示 Mod 有更新",
+    "reason":"日志包含可用更新提示，涉及的 Mod 和版本以原文为准。",
+    "steps":["查看原文中的更新对象和版本。","阅读对应的更新说明，确认兼容性后再决定是否更新。"],
+    "source":"SMAPI 日志原文"
+  }
+];
+
+function matches(rule, level, message) {
+  return rule.levels.includes(level.toUpperCase()) &&
+    rule.patterns.every(pattern => message.toLowerCase().includes(pattern.toLowerCase()));
+}
+
+// Keep evidence from the log separate from verified rule matches.
+function diagnose(log) {
+  const matched = log.lines.map(row => row.level &&
+    rules.find(rule => matches(rule, row.level, row.message)));
+  const groups = new Map();
+  function collect(key, content, rows) {
+    if (!groups.has(key)) groups.set(key, {...content, evidence: []});
+    groups.get(key).evidence.push(...rows);
+  }
+  const {lines} = log;
+  const serializerMod = /^-\s+(\S.*?)\s*$/;
+  for (let i = 0; i < lines.length; i++) {
+    const row = lines[i];
+    if (!row.level) continue;
+    const rule = matched[i];
+    const game = /^game$/i.test(row.source);
+    if (rule) {
+      const neutral = game && rule.id === "R06";
+      collect(rule.id + (neutral ? "-game" : ""), {
+        ...rule, title: neutral ? "游戏报告加载失败" : rule.title
+      }, [row]);
+      continue;
+    }
+    // SMAPI prints a heading, separator, explanation and list in one warning block.
+    if (row.level === "WARN" && /^smapi$/i.test(row.source) &&
+        /^changed save serializer\s*$/i.test(row.message)) {
+      let end = i;
+      for (let j = i + 1; j < lines.length; j++) {
+        const next = lines[j];
+        if (!next.raw.trim()) continue;
+        if (matched[j] || next.level !== "WARN" || !/^smapi$/i.test(next.source)) break;
+        const message = next.message.trim();
+        if (message && !/^-{2,}$/.test(message) && !serializerMod.test(message) &&
+            !/^(?:these mods change the save serializer\b|you uninstall these mods\b)/i.test(message)) break;
+        end = j;
+      }
+      collect("serializer", {
+        severity:"warn", title:"存档兼容性提示",
+        reason:"SMAPI 提醒，列出的 Mod 改变了存档的读写方式。卸载后，旧存档可能损坏或无法读取。这条提示不能说明存档已经损坏。",
+        steps:["在更换或卸载这些 Mod 前，先备份存档。","查看作者的卸载说明，确认现有存档能否继续使用。"]
+      }, lines.slice(i, end + 1));
+      i = end;
+    } else if (row.level === "ERROR") {
+      collect(JSON.stringify([row.source, row.message].map(s => s.toLowerCase())), {
+        severity:"error", title:game ? "游戏错误（原因未识别）" : "未识别的错误",
+        reason:game ? "这条错误由游戏报告。现有信息无法确定原因，也没有依据将它归咎于 Mod。" :
+          "这条错误没有匹配已知规则，具体原因未识别。",
+        steps:["请结合原始行号查看前后日志。向社区求助时，请先隐去个人信息。"]
+      }, [row]);
+    }
+  }
+  const cards = Array.from(groups.values());
+  for (const card of cards) {
+    if (card.severity !== "warn") continue;
+    const names = card.evidence.map(row => row.message?.trim().match(serializerMod)?.[1]).filter(Boolean);
+    if (names.length) card.title += " · " + [...new Set(names)].join("、");
+  }
+  const rank = {error:0, warn:1, info:2};
+  return cards.sort((a,b) => rank[a.severity] - rank[b.severity]);
+}
+
+// UI
+const byId = id => document.getElementById(id);
+const input = byId("log");
+const results = byId("results");
+const labels = {error:"错误", warn:"警告", info:"信息"};
+const dots = ["#d35c4c","#e2a335","#5995bf","#8c9d85","#9884b9","#dd8360"];
+function element(tag, style, value) {
+  const node = document.createElement(tag);
+  node.className = style;
+  if (value != null) node.textContent = value;
+  return node;
+}
+const counters = levels.map((level, index) => {
+  const tile = element("div", "stat", level);
+  tile.style.setProperty("--dot", dots[index]);
+  const value = element("b", "", "—");
+  tile.append(value);
+  byId("stats").append(tile);
+  return value;
+});
+
+function overview(log, state) {
+  document.querySelector(".panel .notice")?.remove();
+  input.removeAttribute("aria-invalid");
+  byId("status").textContent = state;
+  byId("status").classList.toggle("done", Boolean(log?.parsed));
+  byId("version").textContent = log?.version ?? "—";
+  byId("parsed").textContent = log ? log.parsed + " / " + log.lines.length + " 行" : "—";
+  counters.forEach((item, index) => item.textContent = log?.counts[levels[index]] ?? "—");
+  byId("total").textContent = "";
+  results.replaceChildren();
+}
+
+function renderCard(card) {
+  const article = element("article", card.severity);
+  const title = element("h3", "", card.title);
+  title.prepend(element("span", "badge", labels[card.severity]));
+  const sources = [...new Set(card.evidence.map(row => row.source).filter(Boolean))];
+  const meta = "日志来源　" + sources.join("、") + (card.id ? "　·　" + card.id : "　·　原始日志提示");
+  const steps = element("ol", "");
+  for (const step of card.steps) steps.append(element("li", "", step));
+  const block = element("div", "evidence");
+  for (const row of card.evidence) {
+    const line = element("div", "line");
+    line.append(element("span", "num", "第 " + row.lineNumber + " 行"), element("code", "", row.raw));
+    block.append(line);
+  }
+  article.append(title, element("p", "meta", meta), element("h4", "", "原因"),
+    element("p", "", card.reason), element("h4", "", "解决步骤"), steps,
+    element("h4", "", "原始日志"), block);
+  return article;
+}
+
+function reset() {
+  const value = input.value;
+  const count = (value.match(/\n/g)?.length ?? 0) + Number(!!value && !value.endsWith("\n"));
+  byId("length").textContent = count + " 行";
+  if (results.querySelector(".empty")) return;
+  overview(null, "等待诊断");
+  results.append(byId("empty").content.cloneNode(true));
+  drawSprites(results);
+}
+
+function showInputError(state, message, log = null) {
+  overview(log, state);
+  const notice = element("p", "notice", message);
+  notice.setAttribute("role", "alert");
+  document.querySelector(".buttons").before(notice);
+  input.setAttribute("aria-invalid", "true");
+  input.focus();
+}
+
+function run() {
+  if (!input.value.trim()) {
+    showInputError("等待输入", "请先粘贴 SMAPI 日志，再开始诊断。");
+    return;
+  }
+  const log = parseLog(input.value);
+  if (!log.parsed) {
+    showInputError("无法识别", "无法识别为 SMAPI 日志，请检查粘贴的内容是否包含时间、级别和来源。", log);
+    return;
+  }
+  const cards = diagnose(log);
+  overview(log, "诊断完成");
+  byId("total").textContent = "共 " + cards.length + " 项";
+  if (!cards.some(card => card.id)) {
+    results.append(element("p", "notice", "暂未识别出已知问题，请检查原始日志或向社区寻求帮助。"));
+  }
+  for (const card of cards) results.append(renderCard(card));
+  if (results.getBoundingClientRect().top > innerHeight - 95) {
+    document.querySelector(".report").scrollIntoView({block:"start"});
+  }
+}
+input.addEventListener("input", reset);
+byId("start").addEventListener("click", run);
+byId("clear").addEventListener("click", () => {
+  input.value = "";
+  reset();
+  input.focus();
+});
+
+// Original pixel artwork, drawn locally at integer coordinates.
+const palette = {
+  k:"#533925",g:"#39603a",l:"#7aaa39",a:"#bed854",w:"#fffce1",s:"#e2b364",
+  r:"#eb5940",d:"#ad3732",y:"#ffd554",o:"#e58a32",b:"#73b7c4",n:"#ac7138",t:"#f2dca8"
+};
+const art = {
+  heart:[3,[
+    "..........gggggg..",
+    ".........gaaaalg..",
+    "..gggg..gallllg...",
+    "...galgggllggg....",
+    "....ggglggg.......",
+    "...kkkk.g..kkkk...",
+    "..krrrrkgkkrrrrk..",
+    ".krwwrrrkrrrrrrrk.",
+    ".krwrrrrrrrrrrrrk.",
+    ".krrrrrrwwrrrrrdk.",
+    ".kdrrrrrwwrrrrrdk.",
+    "..kdrrowwwworrdk..",
+    "...kdrrrwwrrrdk...",
+    "....kdrrwwrrdk....",
+    ".....kdrrrrdk.....",
+    "......kdrddk......",
+    ".......kddk.......",
+    "........kk........"
+  ]],
+  page:[2,[
+    ".kkkkkkkkk....",".kwwwwwwwkk...",".kwwwwwwwksk..",".kwwwwwwwkkkk.",
+    ".kwwwwwwwwwtk.",".kwnnnnnnwwtk.",".kwwwwwwwwwtk.",".kwnnnnnnnwtk.",
+    ".kwwwwwwwwwtk.",".kwnnnnwwwwtk.",".kwwwwwwwwwtk.",".kttttttttttk.",".kkkkkkkkkkkk."
+  ]],
+  chart:[2,[
+    ".....kkkk.....",".....kaak.....",".....kaak.....",".....kaak.kkkk",
+    ".....kaak.kbbk","kkkk.kaak.kbbk","kyyk.kaak.kbbk","kyyk.kaak.kbbk",
+    "kyyk.kaak.kbbk","kook.kllk.kbbk","kkkk.kkkk.kkkk","..............","kkkkkkkkkkkkkk"
+  ]],
+  clip:[2,[
+    ".....kkkk.....","..kkkksskkkk..",".knkssssssknk.",".knkkkkkkkknk.",
+    ".knwwwwwwwwnk.",".knwwwwwgwwnk.",".knwwwwgwwwnk.",".knwgwgwwwwnk.",
+    ".knwwgwwwwwnk.",".knwwwwwwwwnk.",".knwttttttwnk.",".knwwwwwwwwnk.",".knnnnnnnnnnk.",".kkkkkkkkkkkk."
+  ]],
+  chick:[3,[
+    "..........kk.kk.......",".........kyykyk.......",".......kkyyyyykk......",
+    "......kywwyyyyyyk.....",".....kywyyyyyyyyyk....",".....kyyyyyyyyykyk....",
+    "..kk.kyyyyyyyyykykkk..","..kykyyyyyyyyyyykoook.","..kyyyyyyyyyyssyykkk..",
+    "...kyyykkkkkyyyyyyk...","...kyykyyyyskyyyyyk...","....kyysssskyyyyysk...",
+    "....ksyyyyyyyyyysk....",".....kksssssssskk.....",".......kkkookkk.......",
+    "...l....ko..ko...l.a..",".a.lal.kook.kook.lal..","..lll...llaaallll..l.."
+  ]]
+};
+function drawSprites(root) {
+  for (const canvas of root.querySelectorAll(".sprite")) {
+    const [scale, rows] = art[canvas.dataset.art];
+    canvas.width = Math.max(...rows.map(row => row.length)) * scale;
+    canvas.height = rows.length * scale;
+    const brush = canvas.getContext("2d");
+    rows.forEach((row,y) => [...row].forEach((pixel,x) => {
+      if (palette[pixel]) {
+        brush.fillStyle = palette[pixel];
+        brush.fillRect(x*scale,y*scale,scale,scale);
+      }
+    }));
+  }
+}
+
+function landscape() {
+  const c = byId("land");
+  const mobile = c.clientWidth <= 760;
+  const scale = mobile ? 1.75 : 2.45;
+  const w = c.width = Math.round(c.clientWidth/scale);
+  const h = c.height = Math.round(c.clientHeight/scale);
+  const ctx = c.getContext("2d");
+  const x0 = Math.floor(w * .747);
+  let seed = 8219;
+  function rand(n) {
+    seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+    return Math.floor(n*seed/4294967296);
+  }
+  function box(x,y,width,height,color) {
+    ctx.fillStyle=color;
+    ctx.fillRect(Math.round(x),Math.round(y),Math.round(width),Math.round(height));
+  }
+  function oval(x,y,rx,ry,color) {
+    for(let i=-ry;i<=ry;i++) {
+      const d=Math.round(rx*Math.sqrt(1-(i/(ry+.45))**2));
+      box(x-d,y+i,2*d+1,1,color);
+    }
+  }
+  const sky = ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,"#a5dcf2");
+  sky.addColorStop(.68,"#e3f6ee");
+  sky.addColorStop(1,"#fff4ba");
+  box(0,0,w,h,sky);
+  ctx.translate(0,h-92);
+  function cloud(x,y) {
+    const white="#fffef0";
+    box(x-24,y,53,2,white);
+    [[-13,0,8,5],[-3,-3,10,8],[6,-1,7,6],[14,0,8,3]].forEach(([dx,dy,a,b])=>oval(x+dx,y+dy,a,b,white));
+    box(x-32,y+3,11,1,white);
+    box(x+26,y-2,6,1,white);
+    box(x-8,y+6,24,1,white);
+  }
+  cloud(x0-68,25);cloud(x0+72,13);cloud(x0-144,6);
+  cloud(-7,38);cloud(w-3,46);
+  for (let x=x0-295;x>20;x-=140) cloud(x,-2);
+  for (const [x,y] of [[x0-26,18],[x0-19,14],[x0-35,13]]) {
+    box(x-2,y,2,1,"#597d82");box(x,y+1,1,1,"#597d82");box(x+1,y,2,1,"#597d82");
+  }
+  // The distant ridges dip below the text.
+  for (let x=0;x<w;x++) {
+    const side = Math.min(1,Math.max(0,(x-w*.44)/55,(w*.08-x)/35));
+    const ridge = 74 - side*(23 + 8*Math.sin(x/12) + 5*Math.cos(x/7)) + 2*Math.sin(x/13);
+    box(x,ridge,1,44,"#99c9bf");
+    box(x,ridge+5+3*Math.cos(x/5),1,43,"#8cc1ad");
+    box(x,77-side*(14+5*Math.sin(x/16))+2*Math.sin(x/22),1,40,"#76ae89");
+  }
+  function bush(x,y,r) {
+    oval(x,y,r,r,"#548354"); oval(x-1,y-1,r-1,r-1,"#83b753");
+    for(let i=0;i<r;i++)box(x+rand(r*1.4)-r*.8,y-r+rand(r)+1,2,1,"#b3d653");
+  }
+  for(let x=-4;x<w+8;x+=4+rand(5)){
+    const side = mobile || x>w*.53 || x<w*.06;
+    const y=side ? 70+Math.sin(x/14)*3 : 81+Math.sin(x/13)*2;
+    bush(x,Math.round(y),side?6+rand(6):3+rand(3));
+  }
+  box(0,79,w,16,"#b4d657");box(0,84,w,8,"#9bc74a");
+  for(let i=0;i<w;i++)box(rand(w),79+rand(12),rand(6)+1,1,["#81b543","#c9df69","#e5e97a"][rand(3)]);
+  const bark="#653c2a", trim="#ffedbc", dark="#6d3827";
+  function tree(x,y,r) {
+    oval(x,y,r,2,"#78a23a");
+    box(x-3,y-19,7,19,bark); box(x-2,y-16,3,15,"#b47137");
+    box(x-5,y-1,11,2,bark);box(x-3,y-2,3,2,"#bd823a");
+    for(let i=0;i<7;i++)box(x+i,y-8-i,3,4,bark);
+    for(const [dx,dy,s] of [[0,0,1],[-.56,-.1,.7],[.58,-.18,.7],[0,-.7,.94],[-.24,-1.22,.56]]) {
+      const cx=Math.round(x+dx*r), cy=Math.round(y-10-r+dy*r), size=Math.floor(s*r);
+      oval(cx,cy,size,size,"#396843");oval(cx,cy-1,size-1,size-1,"#548e37");
+      oval(cx-1,cy-3,size-2,size-3,"#85b833");
+      for(let i=0;i<size*2;i++) {
+        const u=rand(size*1.5)-size*.8, v=rand(size*1.3)-size*.85;
+        if(u*u+v*v<size*size*.7) {
+          box(cx+u,cy+v,3,2,v>0?"#69a033":"#a8d33b");
+          box(cx+u+1,cy+v-1,2,1,v>0?"#69a033":"#cce65a");
+        }
+      }
+    }
+    for(const [dx,dy] of [[-7,-12],[-5,0],[6,-6],[9,3],[-12,4]]) {
+      const a=x+dx,b=y-10-r+dy;
+      box(a+1,b-1,1,2,bark);box(a,b,3,4,"#ab3f22");box(a-1,b+1,5,2,"#d54527");
+      box(a,b,2,2,"#ff7735");box(a,b,1,1,trim);
+    }
+  }
+  tree(x0+65,78,14);tree(x0-52,80,13);
+  if (w>440) tree(-4,85,15);
+  tree(w-2,84,17);
+  ctx.save();ctx.translate(x0,0);
+  // Silo with a banded stone base and a red domed roof.
+  box(21,36,19,41,dark);box(22,37,17,38,"#d9b480");box(34,37,5,38,"#b78860");
+  for(let i=43;i<=73;i+=6)box(22,i,17,1,"#906246");
+  oval(30,36,10,11,dark);oval(30,36,9,10,"#bb4128");oval(28,34,6,7,"#e65e32");
+  box(20,37,21,2,dark);box(21,37,19,1,"#fa9a4e");box(30,22,1,4,dark);
+  box(27,47,6,6,dark);box(28,48,4,4,"#584037");
+  oval(1,78,42,3,"#82ab3c");
+  box(-29,53,56,25,dark); box(-28,55,54,21,"#ae4628");
+  for(let x=-27;x<26;x+=4)box(x,56,1,20,"#7b3928");
+  box(-26,58,50,1,"#f89e53");box(-28,74,54,2,"#dc7840");
+  box(-27,55,2,21,trim);box(23,55,2,21,trim);
+  // Gambrel roof with cedar shingles.
+  for(let i=1;i<=25;i++) {
+    const edge=16+Math.floor(i*.57), left=-10-Math.floor(i*.57);
+    box(left-2,31+i,edge-left+4,1,dark);
+    box(left,31+i,edge-left,1,i%4===0?"#ab3626":"#dd4b27");
+    for(let x=left+rand(3);x<edge-3;x+=4)box(x,31+i,3,1,i%4===1?"#ff8842":rand(2)?"#ce3c24":"#ee6031");
+  }
+  for(let i=0;i<=26;i++){
+    const d=i<10?Math.floor(i*1.6):16+Math.floor((i-10)*.57);
+    box(-9-d-2,31+i,d*2+5,1,dark);
+    if (d>1)box(-9-d,31+i,d*2+1,1,trim);
+    if (d>4)box(-9-d+3,31+i,d*2-5,1,i%3?"#dc5c30":"#b84529");
+  }
+  box(-36,56,69,2,dark);box(-34,56,65,1,trim);
+  function windowPane(x,y) {
+    box(x-1,y-1,10,10,dark);box(x,y,8,8,trim);box(x+1,y+1,6,6,"#583934");
+    box(x+1,y+1,2,2,"#ffd35e");box(x+4,y+1,2,2,"#ffd35e");
+    box(x+1,y+4,2,2,"#e68638");box(x+4,y+4,2,2,"#e68638");
+  }
+  windowPane(-13,43);windowPane(11,61);
+  box(-21,58,24,20,dark);box(-20,59,22,18,trim);box(-18,61,18,16,"#983b25");
+  for(let i=0;i<16;i++){box(-18+i,61+i,2,1,trim);box(-3-i,61+i,2,1,trim)}
+  box(-10,61,2,16,trim);box(-22,77,26,2,bark);
+  for(let y=79;y<92;y++)box(-20+(y-79)*.9,y,20+(y-79)*.6,1,y%4?"#edbe65":"#efc971");
+  ctx.restore();
+  function fence(start,end) {
+    for(let y of [75,80]) {
+      box(start,y,end-start,3,bark);box(start,y,end-start,2,"#bf783b");box(start,y,end-start,1,"#ffca77");
+    }
+    for(let x=start;x<=end;x+=13) {
+      box(x,72,5,13,bark);box(x+1,71,3,1,bark);box(x+1,72,3,10,"#d38c49");
+      box(x+1,73,1,9,"#ffcf78");box(x+2,75,1,1,bark);
+    }
+  }
+  fence(x0-105,x0-40);fence(x0+34,x0+99);
+  for(let x=-4;x<w+4;x+=2+rand(4)){
+    if(x>x0-21&&x<x0+15)continue;
+    const y=87+rand(6);
+    box(x,y-2,1,4,"#568c38");box(x+1,y,2,1,"#548638");box(x-1,y-1,1,2,"#679437");
+    if(!rand(3)){
+      const color=["#fffbe2","#ffbd30","#ff8255"][rand(3)];
+      box(x-1,y-4,3,2,color);box(x,y-5,1,4,color);box(x,y-4,1,1,"#ec8825");
+    }
+  }
+}
+drawSprites(document);
+landscape();
+window.addEventListener("resize", landscape);
+reset();
+</script>
+</body>
+</html>
